@@ -15,16 +15,20 @@ export function useLiveConfig() {
   const [error, setError] = useState(null)
   const versionRef = useRef(0)
 
+  const applyConfig = (data) => {
+    setConfig(data)
+    if (data.version >= versionRef.current) {
+      versionRef.current = data.version
+    }
+  }
+
   useEffect(() => {
     let es = null
     let pollTimer = null
     let closed = false
 
     function apply(data) {
-      setConfig(data)
-      if (data.version >= versionRef.current) {
-        versionRef.current = data.version
-      }
+      applyConfig(data)
     }
 
     function connectSse() {
@@ -80,7 +84,7 @@ export function useLiveConfig() {
     }
   }, [])
 
-  return { config, connected, error }
+  return { config, connected, error, applyConfig }
 }
 
 export async function publishConfig({ mint, partyCode, excludedWallets }) {

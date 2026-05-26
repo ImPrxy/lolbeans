@@ -20,7 +20,7 @@ function formatMMSS(seconds) {
 }
 
 export default function DevApp() {
-  const { config, connected, error: connError } = useLiveConfig()
+  const { config, connected, error: connError, applyConfig } = useLiveConfig()
   const [mint, setMint] = useState('')
   const [partyCode, setPartyCode] = useState('')
   const [excludedWallets, setExcludedWallets] = useState('')
@@ -31,6 +31,7 @@ export default function DevApp() {
   const [showWinnerBox, setShowWinnerBox] = useState(false)
   const [poolSlider, setPoolSlider] = useState(0)
   const [poolDirty, setPoolDirty] = useState(false)
+  const [configFormDirty, setConfigFormDirty] = useState(false)
 
   const livePool = Number(config?.prizePool ?? 0)
   const showPhase = config?.showPhase ?? 'timer'
@@ -38,14 +39,14 @@ export default function DevApp() {
   const poolChanged = poolDirty && Math.abs(poolSlider - livePool) > 0.0005
 
   useEffect(() => {
-    if (!config) return
+    if (!config || configFormDirty) return
     setMint(config.mint ?? '')
     setPartyCode(config.partyCode ?? '')
     setExcludedWallets((config.excludedWallets ?? []).join('\n'))
     if (config.showPhase === 'calculating' || config.showPhase === 'winner') {
       setShowWinnerBox(true)
     }
-  }, [config?.version])
+  }, [config?.version, configFormDirty])
 
   useEffect(() => {
     if (!poolDirty && config?.prizePool != null) {
@@ -61,15 +62,33 @@ export default function DevApp() {
 
   async function handlePublish(e) {
     e.preventDefault()
+    const nextMint = mint.trim()
+    const nextPartyCode = partyCode.trim()
+
+    if (!nextMint) {
+      setMessage({ type: 'err', text: 'Paste a token CA before publishing' })
+      return
+    }
+
     setSaving(true)
-    setMessage(null)
+    setMessage({ type: 'ok', text: 'Publishing… fetching holders (can take up to 30s)' })
     try {
-      await publishConfig({
-        mint: mint.trim(),
-        partyCode: partyCode.trim(),
+      const data = await publishConfig({
+        mint: nextMint,
+        partyCode: nextPartyCode,
         excludedWallets: excludedWallets.trim(),
       })
-      setMessage({ type: 'ok', text: 'Published — public site updating live' })
+      applyConfig(data)
+      setConfigFormDirty(false)
+      setMint(data.mint ?? '')
+      setPartyCode(data.partyCode ?? '')
+      setExcludedWallets((data.excludedWallets ?? []).join('\n'))
+      setPoolDirty(false)
+      setPoolSlider(Number(data.prizePool ?? 0))
+      setMessage({
+        type: 'ok',
+        text: `Published — ${data.holders?.holderCount ?? 0} eligible holders · pool ◎ ${Number(data.prizePool ?? 0).toFixed(3)}`,
+      })
     } catch (err) {
       setMessage({ type: 'err', text: err.message })
     } finally {
@@ -336,7 +355,10 @@ export default function DevApp() {
           <input
             className="token-input"
             value={mint}
-            onChange={(e) => setMint(e.target.value)}
+            onChange={(e) => {
+              setMint(e.target.value)
+              setConfigFormDirty(true)
+            }}
             placeholder="Paste pump.fun coin CA"
             spellCheck={false}
             autoComplete="off"
@@ -348,7 +370,10 @@ export default function DevApp() {
           <input
             className="token-input dev-party-input"
             value={partyCode}
-            onChange={(e) => setPartyCode(e.target.value.toUpperCase())}
+            onChange={(e) => {
+              setPartyCode(e.target.value.toUpperCase())
+              setConfigFormDirty(true)
+            }}
             placeholder="BEAN4729"
             spellCheck={false}
             autoComplete="off"
@@ -360,7 +385,10 @@ export default function DevApp() {
           <textarea
             className="token-input dev-textarea"
             value={excludedWallets}
-            onChange={(e) => setExcludedWallets(e.target.value)}
+            onChange={(e) => {
+              setExcludedWallets(e.target.value)
+              setConfigFormDirty(true)
+            }}
             placeholder="One wallet per line — LP is auto-detected per token"
             spellCheck={false}
             rows={3}
