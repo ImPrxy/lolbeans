@@ -227,4 +227,19 @@ export function clearPrizePoolOverride() {
   return refreshPrizePoolFromMarket()
 }
 
+export function resetShowToDefaults() {
+  sessionTimerSeconds = DEFAULT_TIMER_SECONDS
+  show = {
+    phase: 'timer',
+    countdown: DEFAULT_TIMER_SECONDS,
+    winnerWallet: null,
+    winnerCountdown: null,
+    prizePool: 0,
+    prizePoolAtEnd: null,
+    marketCapUsd: null,
+    prizePoolManualOverride: false,
+  }
+  syncShow()
+}
+
 syncShow()

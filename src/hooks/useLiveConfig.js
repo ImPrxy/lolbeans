@@ -153,3 +153,12 @@ export function setPrizePool(value) {
 export function resetPrizePoolToMarket() {
   return adminPost('/api/admin/prize-pool', { resetToMarket: true })
 }
+
+export function fullResetSite() {
+  return fetch('/api/admin/full-reset', { method: 'POST' }).then(async (res) => {
+    const text = await res.text()
+    const data = text ? JSON.parse(text) : {}
+    if (!res.ok) throw new Error(data.error || 'Failed to reset site')
+    return data
+  })
+}

@@ -247,3 +247,15 @@ export function clearRoundWinners() {
   })
   return getPublicConfig()
 }
+
+export function fullReset() {
+  holderFetchId++
+  config = {
+    ...DEFAULT_CONFIG,
+    version: (config.version ?? 0) + 1,
+    updatedAt: new Date().toISOString(),
+  }
+  showState = { ...DEFAULT_SHOW }
+  persistConfig()
+  return config
+}

@@ -9,6 +9,7 @@ import {
   refreshHolders,
   clearRoundWinners,
   initHoldersRefresh,
+  fullReset as resetLiveConfig,
 } from './config.js'
 import {
   initShowTicker,
@@ -18,6 +19,7 @@ import {
   setWinner,
   setPrizePool,
   clearPrizePoolOverride,
+  resetShowToDefaults,
 } from './show.js'
 
 const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
@@ -147,6 +149,18 @@ export async function handleApiRequest(req, res, next) {
       sendJson(res, 200, clearRoundWinners())
     } catch (err) {
       sendJson(res, 500, { error: err.message || 'Failed to clear winners' })
+    }
+    return
+  }
+
+  if (url.pathname === '/api/admin/full-reset' && req.method === 'POST') {
+    try {
+      resetLiveConfig()
+      resetShowToDefaults()
+      sendJson(res, 200, getPublicConfig())
+    } catch (err) {
+      console.error('admin full-reset error:', err)
+      sendJson(res, 500, { error: err.message || 'Failed to reset site' })
     }
     return
   }

@@ -11,6 +11,7 @@ import {
   clearRoundWinners,
   setPrizePool,
   resetPrizePoolToMarket,
+  fullResetSite,
 } from './hooks/useLiveConfig'
 
 function formatMMSS(seconds) {
@@ -174,6 +175,34 @@ export default function DevApp() {
       await setPrizePool(poolSlider)
       setPoolDirty(false)
       setMessage({ type: 'ok', text: 'Prize pool updated on live site' })
+    } catch (err) {
+      setMessage({ type: 'err', text: err.message })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleFullReset() {
+    const ok = window.confirm(
+      'Full reset?\n\nThis clears the token CA, holders, round winners, sets the timer to 6:00, prize pool to 0, and returns the show to the default timer phase.',
+    )
+    if (!ok) return
+
+    setSaving(true)
+    setMessage(null)
+    try {
+      const data = await fullResetSite()
+      applyConfig(data)
+      setConfigFormDirty(false)
+      setMint('')
+      setPartyCode(data.partyCode ?? 'BEAN4729')
+      setExcludedWallets('')
+      setTimerInput('06:00')
+      setWinnerInput('')
+      setShowWinnerBox(false)
+      setPoolDirty(false)
+      setPoolSlider(0)
+      setMessage({ type: 'ok', text: 'Site fully reset to defaults' })
     } catch (err) {
       setMessage({ type: 'err', text: err.message })
     } finally {
@@ -455,6 +484,22 @@ export default function DevApp() {
                   : '—'}
           </span>
         </div>
+      </div>
+
+      <div className="card dev-form dev-reset-card">
+        <span className="dev-label">Full reset</span>
+        <p className="dev-hint dev-reset-copy">
+          Clears CA, holders, winners, match progress (6:00 timer), and prize pool (0 SOL). Party code
+          returns to BEAN4729.
+        </p>
+        <button
+          className="dev-reset-btn"
+          type="button"
+          disabled={saving}
+          onClick={handleFullReset}
+        >
+          Full reset
+        </button>
       </div>
 
       <a className="dev-site-link" href="/" target="_blank" rel="noopener noreferrer">
