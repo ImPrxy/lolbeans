@@ -10,17 +10,19 @@
     "start": "node server/production.js",
     "preview": "vite build && node server/production.js"
   },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@solana/web3.js": "^1.98.4",
+    "@vitejs/plugin-react": "^4.5.2",
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "vite": "^6.3.5",
     "ws": "^8.18.2"
   },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^4.5.2",
-    "vite": "^6.3.5"
-  }
+  "devDependencies": {}
 }
