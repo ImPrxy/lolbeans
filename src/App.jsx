@@ -8,6 +8,7 @@ import { useLiveConfig } from './hooks/useLiveConfig'
 
 const DEFAULT_PARTY_CODE = 'BEAN4729'
 const SOLSCAN_URL = 'https://solscan.io/'
+const X_PROFILE_URL = 'https://x.com/lolbeanscasino'
 
 function formatSol(value) {
   return Number(value).toFixed(3)
@@ -60,6 +61,8 @@ export default function App() {
   const prizePool = config?.prizePool ?? 0
   const winnerCountdown = config?.winnerCountdown
   const roundWinners = config?.roundWinners ?? []
+  const mint = config?.mint?.trim() ?? ''
+  const chartUrl = mint ? `https://pump.fun/coin/${mint}` : null
 
   const [animateRound, setAnimateRound] = useState(null)
   const prevPhaseRef = useRef(null)
@@ -83,23 +86,53 @@ export default function App() {
 
       <header className="site-header">
         <Logo />
-        <div className="header-stats">
-          <div className="stat-pill">
-            <span className="stat-label">Round</span>
-            <span className="stat-value">#{round}</span>
-          </div>
-          {showLiveDot && (
-            <div className="stat-pill stat-pill--live">
-              <span className="live-dot" />
-              <span className="stat-value">Live</span>
+        <div className="header-right">
+          <div className="header-stats">
+            <div className="stat-pill">
+              <span className="stat-label">Round</span>
+              <span className="stat-value">#{round}</span>
             </div>
-          )}
-          <div className={`stat-pill stat-pill--prize ${phase === 'winner' ? 'stat-pill--empty' : ''}`}>
-            <span className="stat-label">Prize pool</span>
-            <span className="stat-value stat-value--sol">
-              <SolIcon size={15} alt="" />
-              {displayPool}
-            </span>
+            {showLiveDot && (
+              <div className="stat-pill stat-pill--live">
+                <span className="live-dot" />
+                <span className="stat-value">Live</span>
+              </div>
+            )}
+            <div className={`stat-pill stat-pill--prize ${phase === 'winner' ? 'stat-pill--empty' : ''}`}>
+              <span className="stat-label">Prize pool</span>
+              <span className="stat-value stat-value--sol">
+                <SolIcon size={15} alt="" />
+                {displayPool}
+              </span>
+            </div>
+          </div>
+          <div className="header-actions">
+            <a
+              href={X_PROFILE_URL}
+              className="header-x-link"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="lolbeans casino on X"
+            >
+              <img src="/x-icon.png" alt="" className="header-x-icon" />
+            </a>
+            {chartUrl ? (
+              <a
+                href={chartUrl}
+                className="header-chart-btn"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View chart
+              </a>
+            ) : (
+              <span
+                className="header-chart-btn header-chart-btn--disabled"
+                title="Set token CA in the dev panel"
+              >
+                View chart
+              </span>
+            )}
           </div>
         </div>
       </header>
